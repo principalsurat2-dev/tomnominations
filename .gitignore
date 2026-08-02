@@ -1,0 +1,7 @@
+config.js
+analysis/config.js
+*.xlsx
+*.csv
+*.json
+!config.example.js
+!analysis/config.example.js

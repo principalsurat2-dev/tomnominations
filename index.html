@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher of the Month | Podar International School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A; --ink-soft:#2E3F63; --parchment:#F6F3EA; --paper:#FCFAF4;
+    --gold:#C9A227; --gold-soft:#E4CE85; --maroon:#8C2F39; --slate:#4B5563;
+    --slate-light:#8890A0; --line:#DCD5C2; --good:#3D6B4C; --violet:#4A3A6B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--parchment);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .app{max-width:780px;margin:0 auto;padding:0 0 60px;}
+  header.masthead{background:var(--ink);color:var(--paper);padding:26px 30px 20px;border-bottom:4px solid var(--gold);}
+  header.masthead .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px;}
+  header.masthead h1{font-family:'Fraunces',serif;font-weight:600;font-size:25px;margin:0 0 4px;}
+  header.masthead p{margin:0;color:#C7CEE0;font-size:13.5px;}
+  .phase-bar{background:var(--ink-soft);color:#C7CEE0;padding:9px 30px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .phase-bar b{color:var(--gold-soft);}
+  main{padding:24px 22px;}
+  .card{background:var(--paper);border:1px solid var(--line);padding:22px 24px;margin-bottom:20px;}
+  .card h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 4px;}
+  .sectag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+  .sub{color:var(--slate);font-size:13px;margin:0 0 16px;}
+  .division-banner{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:11px 16px;margin:0 0 16px;}
+  .division-banner h3{font-family:'Fraunces',serif;font-size:16px;margin:0;}
+  .division-banner span{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold-soft);letter-spacing:.06em;text-transform:uppercase;}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:0 0 6px;}
+  select, textarea, input[type=number]{width:100%;padding:10px 11px;border:1px solid var(--line);background:#fff;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);margin-bottom:14px;}
+  select:focus, textarea:focus, input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
+  textarea{resize:vertical;min-height:58px;}
+  .check-row,.radio-row{display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+  .check-row label,.radio-row label{display:flex;align-items:center;gap:6px;font-weight:500;font-size:13.5px;color:var(--ink);margin:0;cursor:pointer;}
+  .check-grid{display:grid;gap:9px;margin-bottom:6px;}
+  .check-grid .opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13.5px;}
+  .check-grid .opt.disabled{opacity:.4;cursor:not-allowed;}
+  .check-grid .opt .w{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--slate-light);white-space:nowrap;}
+  .helper{font-size:12px;color:var(--slate);margin:-8px 0 14px;}
+  .btn{display:inline-block;background:var(--ink);color:#fff;border:none;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;padding:12px 20px;cursor:pointer;width:100%;}
+  .btn:hover{background:var(--ink-soft);}
+  .btn.gold{background:var(--gold);color:var(--ink);}
+  .btn.gold:hover{background:var(--gold-soft);}
+  .btn.small{width:auto;padding:9px 15px;font-size:12.5px;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .msg{padding:11px 14px;font-size:13px;margin-bottom:14px;border-left:3px solid;}
+  .msg.err{background:#FBECEA;border-color:var(--maroon);color:#6B1E27;}
+  .msg.ok{background:#EAF2EC;border-color:var(--good);color:#264A32;}
+  .msg.warn{background:#FBF3E1;border-color:var(--gold);color:#6B551A;}
+  .msg.info{background:#EDE8F5;border-color:var(--violet);color:#3C2F58;}
+  .word-count{font-size:11.5px;color:var(--slate-light);text-align:right;margin:-10px 0 12px;}
+  .footer-note{font-size:12px;color:var(--slate-light);text-align:center;margin-top:26px;padding:0 10px;}
+  .check-circle{width:52px;height:52px;border-radius:50%;background:var(--good);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;}
+  .teacher-card{background:#fff;border:1px solid var(--line);padding:16px 18px;margin-bottom:14px;}
+  .teacher-card.done{border-color:var(--good);background:#F4F9F5;}
+  .teacher-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .teacher-head h4{font-family:'Fraunces',serif;font-size:15px;margin:0;}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:9.5px;padding:3px 8px;letter-spacing:.05em;text-transform:uppercase;}
+  .badge.saved{background:var(--good);color:#fff;}
+  .badge.comp{background:#FBF3E1;color:#6B551A;}
+  .ind-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EFEADC;flex-wrap:wrap;}
+  .ind-row:last-of-type{border-bottom:none;}
+  .ind-label{flex:1;min-width:180px;font-size:12.5px;}
+  .scale{display:flex;gap:4px;}
+  .scale button{width:31px;height:31px;border:1px solid var(--line);background:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;color:var(--ink);}
+  .scale button.sel{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .scale button:hover{border-color:var(--gold);}
+  .subtotal{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--slate);margin:9px 0 10px;}
+  .scale-key{font-size:11.5px;color:var(--slate-light);font-family:'IBM Plex Mono',monospace;margin-bottom:14px;}
+  .obj-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .obj-row .f{flex:1;min-width:118px;}
+  .obj-row .f label{font-size:11.5px;}
+  .obj-row .f input{margin-bottom:10px;}
+  .progress{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--slate);background:#fff;border:1px solid var(--line);padding:8px 12px;margin-bottom:14px;}
+  .spinner{font-size:12.5px;color:var(--slate-light);font-style:italic;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="eyebrow">Podar International School · Jahangirabad, Surat</div>
+    <h1>Teacher of the Month</h1>
+    <p>Evidence-based recognition · Primary &amp; Secondary Wings</p>
+  </header>
+  <div class="phase-bar">
+    <span id="phaseLabel">Loading cycle…</span>
+    <span id="cycleLabel"></span>
+  </div>
+  <main>
+    <div class="card">
+      <label>Your Name</label>
+      <select id="staffSelect" onchange="onStaffChange()"></select>
+      <p class="sub" style="margin:0;" id="roleNote">Select your name to begin.</p>
+    </div>
+    <div id="sections"></div>
+    <p class="footer-note">Nobody may nominate or score themselves. Coordinators remain eligible for the award through peer nomination; where a coordinator is shortlisted, their pedagogy score is entered by the Principal from learning walk records. Soliciting a nomination for yourself disqualifies that response.</p>
+    <p style="text-align:center;margin-top:14px;">
+      <a href="https://www.netlify.com" target="_blank" rel="noopener" style="display:inline-block;">
+        <img src="https://www.netlify.com/assets/badges/netlify-badge-color-accent.svg" alt="Deploys by Netlify" style="height:26px;width:auto;">
+      </a>
+    </p>
+  </main>
+</div>
+
+<!-- config.js defines GAS, ROSTER, and COORDINATORS. It is gitignored — copy config.example.js to create it. -->
+<script src="config.js"></script>
+<script>
+/* ============================================================
+   ENDPOINT & ROSTER — loaded from config.js (gitignored).
+   Copy config.example.js to config.js and fill in your real values.
+   ============================================================ */
+
+const NOMINATION_CLOSE_DAY = 20;   // nominations open 1st–20th
+const SCORING_OPEN_DAY     = 21;   // coordinator + admin scoring from 21st
+
+const now = new Date();
+const CYCLE_MONTH = now.toISOString().slice(0,7);
+const DAY = now.getDate();
+const FORCE = new URLSearchParams(location.search).get('force') === '1';
+const NOMINATION_OPEN = FORCE || DAY <= NOMINATION_CLOSE_DAY;
+const SCORING_OPEN    = FORCE || DAY >= SCORING_OPEN_DAY;
+
+const EVIDENCES = [
+  {id:"outcomes",     label:"Improved student learning outcomes (assessment/board evidence)", weight:5},
+  {id:"classroom",    label:"Demonstrated excellent classroom practices",                      weight:5},
+  {id:"experiential", label:"Applied experiential / activity-based learning (NEP 2020)",       weight:4},
+  {id:"ict",          label:"Innovative use of ICT / digital tools in teaching",               weight:4},
+  {id:"contribution", label:"Contributed positively to school initiatives or events",          weight:4},
+  {id:"inclusive",    label:"Supported CWSN / inclusive classroom practices",                  weight:3},
+  {id:"reliability",  label:"Completed responsibilities consistently and on time",             weight:3},
+  {id:"collab",       label:"Mentored or supported colleagues professionally",                 weight:3},
+  {id:"parent",       label:"Engaged effectively with parents/guardians",                      weight:3},
+  {id:"punctuality",  label:"Maintained professionalism and punctuality",                      weight:3}
+];
+const CONTEXTS = ["Classroom teaching","School activity","Professional collaboration",
+                  "Student interaction","Planning / meeting","Parent-teacher interaction","Co-curricular / club activity"];
+const INDICATORS = [
+  "Student engagement in lessons observed",
+  "Learning objectives clearly met",
+  "Differentiated instruction evident",
+  "Classroom management & climate",
+  "Preparedness of lesson resources",
+  "Professional conduct during walkthrough"
+];
+
+// ROSTER and COORDINATORS now come from config.js — see config.example.js for the shape.
+
+
+let SHORTLIST = null;            // {primary:[], secondary:[], comparison:[]}
+const coordState = {};
+
+function esc(s){ return (s||'').toString().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function wingOf(n){ return ROSTER.primary.includes(n)?'primary':ROSTER.secondary.includes(n)?'secondary':null; }
+
+/* ---------- phase bar ---------- */
+function renderPhase(){
+  document.getElementById('cycleLabel').textContent = 'Cycle ' + CYCLE_MONTH;
+  const el = document.getElementById('phaseLabel');
+  if(FORCE) el.innerHTML = '<b>ALL SECTIONS UNLOCKED</b> — administrator preview mode';
+  else if(NOMINATION_OPEN) el.innerHTML = `<b>NOMINATIONS OPEN</b> — closes on the ${NOMINATION_CLOSE_DAY}th`;
+  else if(SCORING_OPEN) el.innerHTML = `<b>SCORING WINDOW</b> — coordinators &amp; administration`;
+  else el.innerHTML = '<b>CYCLE CLOSED</b>';
+}
+
+/* ---------- shortlist ---------- */
+async function loadShortlist(){
+  if(SHORTLIST) return SHORTLIST;
+  try{
+    const r = await fetch(GAS + '?action=shortlist&month=' + encodeURIComponent(CYCLE_MONTH), {redirect:'follow'});
+    const j = await r.json();
+    if(j && (j.primary || j.secondary)){
+      SHORTLIST = {primary:j.primary||[], secondary:j.secondary||[], comparison:j.comparison||[]};
+      return SHORTLIST;
+    }
+  }catch(e){}
+  SHORTLIST = null;
+  return null;
+}
+
+function buildStaffSelect(){
+  const all = [...ROSTER.primary, ...ROSTER.secondary].sort((a,b)=>a.localeCompare(b));
+  document.getElementById('staffSelect').innerHTML =
+    '<option value="">Select your name</option>' +
+    all.map(n=>`<option value="${esc(n)}">${esc(n)}${COORDINATORS[n]?' — Coordinator':''}</option>`).join('');
+}
+
+async function onStaffChange(){
+  const me = document.getElementById('staffSelect').value;
+  const area = document.getElementById('sections');
+  Object.keys(coordState).forEach(k=>delete coordState[k]);
+  if(!me){ area.innerHTML=''; document.getElementById('roleNote').textContent='Select your name to begin.'; return; }
+
+  const isCoord = !!COORDINATORS[me];
+  document.getElementById('roleNote').textContent = isCoord
+    ? `Wing Coordinator — ${COORDINATORS[me].band}.`
+    : `${wingOf(me)==='primary'?'Primary':'Secondary'} Wing teaching staff.`;
+
+  let html = '';
+  if(NOMINATION_OPEN){
+    html += nominatePanel('p','primary') + nominatePanel('s','secondary');
+    if(!isCoord) html += selfEvidenceSection();
+  } else {
+    html += `<div class="card"><div class="msg warn">Nominations for ${CYCLE_MONTH} closed on the ${NOMINATION_CLOSE_DAY}th. The next window opens on the 1st.</div></div>`;
+  }
+  if(isCoord){
+    html += SCORING_OPEN
+      ? `<div class="card"><div class="sectag">Section C · Coordinator Walkthrough</div>
+           <h2>Score the Shortlisted Teachers</h2>
+           <p class="sub">These are the teachers in contention for ${CYCLE_MONTH} in your wing. Score each on six indicators, 1 to 5 — 30 points. If you did not observe someone this cycle, mark them as not observed rather than guessing.</p>
+           <div class="scale-key">1 = Needs significant improvement · 3 = Meets expectations · 5 = Outstanding</div>
+           <div class="spinner" id="coordLoading">Loading this month's shortlist…</div>
+           <div id="coordArea"></div></div>`
+      : `<div class="card"><div class="sectag">Section C · Coordinator Walkthrough</div>
+           <h2>Scoring Opens on the ${SCORING_OPEN_DAY}st</h2>
+           <p class="sub">Once nominations close, the shortlist is generated automatically and will appear here. You will score only the teachers actually in contention — usually three to six names.</p></div>`;
+  }
+  area.innerHTML = html;
+
+  if(NOMINATION_OPEN){
+    buildEvidenceGrid('p'); buildEvidenceGrid('s');
+    populateNominee('p','primary'); populateNominee('s','secondary');
+    wordCounter('p'); wordCounter('s');
+  }
+  if(isCoord && SCORING_OPEN){
+    const sl = await loadShortlist();
+    renderCoordArea(me, sl);
+  }
+}
+
+/* ---------- SECTION A ---------- */
+function nominatePanel(px,div){
+  const t = div==='primary'?'Primary Wing':'Secondary Wing';
+  const g = div==='primary'?'Grades 1–5':'Grades 6–10';
+  return `
+  <div class="card">
+    <div class="sectag">Section A · Peer Nomination</div>
+    <div class="division-banner"><h3>${t}</h3><span>${g}</span></div>
+    <div id="msg-${div}"></div>
+    <div id="form-${div}">
+      <label>Nominee — select ONE teacher</label>
+      <select id="${px}-nominee"></select>
+      <label>Have you personally observed this teacher's work this month?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="${px}-obs" value="yes"> Yes</label>
+        <label><input type="radio" name="${px}-obs" value="no"> No</label>
+      </div>
+      <label>You have observed this teacher in (select at least 2):</label>
+      <div class="check-row" id="${px}-ctx">
+        ${CONTEXTS.map(c=>`<label><input type="checkbox" value="${c}"> ${c}</label>`).join('')}
+      </div>
+      <label>Select exactly THREE evidences</label>
+      <div class="check-grid" id="${px}-ev"></div>
+      <div class="helper" id="${px}-evh">0 of 3 selected</div>
+      <label>One specific example from this month (max 30 words)</label>
+      <textarea id="${px}-ex" placeholder="e.g. Conducted remedial classes for struggling students and improved class participation."></textarea>
+      <div class="word-count" id="${px}-wc">0 / 30 words</div>
+      <button class="btn gold" id="${px}-btn" onclick="submitNomination('${px}','${div}')">Submit ${t} Nomination</button>
+    </div>
+    <div id="thanks-${div}" style="display:none;text-align:center;">
+      <div class="check-circle">✓</div>
+      <p style="font-weight:600;margin:0 0 4px;">Nomination Received</p>
+      <p class="sub" id="tt-${div}" style="margin:0 0 14px;"></p>
+      <button class="btn gold small" onclick="another('${div}','${px}')">Change My Nomination</button>
+    </div>
+  </div>`;
+}
+function buildEvidenceGrid(px){
+  document.getElementById(px+'-ev').innerHTML = EVIDENCES.map(e=>
+    `<label class="opt"><input type="checkbox" value="${e.id}" onchange="onEv('${px}')">
+      <span>${esc(e.label)}</span><span class="w">wt ${e.weight}</span></label>`).join('');
+}
+function onEv(px){
+  const ch=[...document.querySelectorAll(`#${px}-ev input:checked`)];
+  document.getElementById(px+'-evh').textContent=`${ch.length} of 3 selected`;
+  [...document.querySelectorAll(`#${px}-ev input`)].forEach(cb=>{
+    const lock=ch.length>=3&&!cb.checked;
+    cb.disabled=lock; cb.closest('.opt').classList.toggle('disabled',lock);
+  });
+}
+function populateNominee(px,div){
+  const me=document.getElementById('staffSelect').value;
+  document.getElementById(px+'-nominee').innerHTML='<option value="">Select nominee</option>'+
+    ROSTER[div].filter(n=>n!==me).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+}
+function wordCounter(px){
+  document.getElementById(px+'-ex').addEventListener('input',e=>{
+    const w=e.target.value.trim().split(/\s+/).filter(Boolean).length;
+    const el=document.getElementById(px+'-wc');
+    el.textContent=`${w} / 30 words`;
+    el.style.color = w>30?'var(--maroon)':'var(--slate-light)';
+  });
+}
+function showMsg(div,type,text){ document.getElementById('msg-'+div).innerHTML=`<div class="msg ${type}">${text}</div>`; }
+
+async function submitNomination(px,div){
+  document.getElementById('msg-'+div).innerHTML='';
+  const me=document.getElementById('staffSelect').value;
+  const nominee=document.getElementById(px+'-nominee').value;
+  const obs=document.querySelector(`input[name="${px}-obs"]:checked`)?.value;
+  const ctx=[...document.querySelectorAll(`#${px}-ctx input:checked`)].map(c=>c.value);
+  const ev=[...document.querySelectorAll(`#${px}-ev input:checked`)].map(c=>c.value);
+  const ex=document.getElementById(px+'-ex').value.trim();
+  const wc=ex.split(/\s+/).filter(Boolean).length;
+
+  if(!nominee) return showMsg(div,'err','Please select a nominee.');
+  if(nominee===me) return showMsg(div,'err','You cannot nominate yourself. Use Section B to log your own contributions.');
+  if(!obs) return showMsg(div,'err','Please indicate whether you have observed this teacher.');
+  if(obs==='no') return showMsg(div,'warn','Since you have not directly observed this teacher this month, this nomination cannot be counted. Please nominate someone whose work you have observed firsthand.');
+  if(ctx.length<2) return showMsg(div,'err','Please select at least 2 observation contexts.');
+  if(ev.length!==3) return showMsg(div,'err','Please select exactly 3 evidences.');
+  if(!ex) return showMsg(div,'err','Please provide one specific example.');
+  if(wc>30) return showMsg(div,'err','Please shorten your example to 30 words or fewer.');
+
+  const b=document.getElementById(px+'-btn'); b.disabled=true; b.textContent='Submitting…';
+  const ok=await post({type:'nomination',nominator:me,division:div,nominee,observed:'yes',
+    contexts:ctx.join(' | '),evidences:ev.join(' | '),
+    weightSum:ev.reduce((s,id)=>s+EVIDENCES.find(e=>e.id===id).weight,0),
+    example:ex,month:CYCLE_MONTH});
+  if(ok){
+    document.getElementById('tt-'+div).textContent=`Your nomination for ${nominee} has been recorded. You may change it any time before the ${NOMINATION_CLOSE_DAY}th.`;
+    document.getElementById('form-'+div).style.display='none';
+    document.getElementById('thanks-'+div).style.display='block';
+    resetPanel(px,div);
+  }else{
+    showMsg(div,'err','Submission failed. Check your connection and try again.');
+    b.disabled=false; b.textContent=`Submit ${div==='primary'?'Primary':'Secondary'} Nomination`;
+  }
+}
+function resetPanel(px,div){
+  document.querySelectorAll(`input[name="${px}-obs"]`).forEach(r=>r.checked=false);
+  document.querySelectorAll(`#${px}-ctx input`).forEach(c=>c.checked=false);
+  document.querySelectorAll(`#${px}-ev input`).forEach(c=>{c.checked=false;c.disabled=false;c.closest('.opt').classList.remove('disabled');});
+  document.getElementById(px+'-evh').textContent='0 of 3 selected';
+  document.getElementById(px+'-ex').value='';
+  document.getElementById(px+'-wc').textContent='0 / 30 words';
+  populateNominee(px,div);
+  const b=document.getElementById(px+'-btn'); b.disabled=false;
+  b.textContent=`Submit ${div==='primary'?'Primary':'Secondary'} Nomination`;
+}
+function another(div,px){
+  document.getElementById('thanks-'+div).style.display='none';
+  document.getElementById('form-'+div).style.display='block';
+  document.getElementById('msg-'+div).innerHTML='';
+}
+
+/* ---------- SECTION B ---------- */
+function selfEvidenceSection(){
+  return `
+  <div class="card">
+    <div class="sectag">Section B · Your Own Contributions</div>
+    <h2>Log Your Work This Month</h2>
+    <p class="sub">Optional. List <strong>verifiable facts</strong> — sessions led, cycles completed, initiatives delivered. Verified against school records by the Principal. This awards no points; it ensures work done outside colleagues' view is not missed.</p>
+    <div id="msg-self"></div>
+    <div id="form-self">
+      <label>Your verifiable contributions (max 60 words)</label>
+      <textarea id="self-text" placeholder="e.g. Led 3 Learning Walk cycles · Conducted 2 in-house training sessions · Organised Science Exhibition for Grades 6–8"></textarea>
+      <button class="btn" id="self-btn" onclick="submitSelf()">Submit My Contributions</button>
+    </div>
+    <div id="thanks-self" style="display:none;text-align:center;">
+      <div class="check-circle">✓</div>
+      <p style="font-weight:600;margin:0 0 4px;">Contributions Logged</p>
+      <p class="sub" style="margin:0;">These will be verified against school records.</p>
+    </div>
+  </div>`;
+}
+async function submitSelf(){
+  const me=document.getElementById('staffSelect').value;
+  const txt=document.getElementById('self-text').value.trim();
+  const box=document.getElementById('msg-self'); box.innerHTML='';
+  if(!txt){ box.innerHTML='<div class="msg err">Please enter at least one contribution, or skip this section.</div>'; return; }
+  if(txt.split(/\s+/).filter(Boolean).length>60){ box.innerHTML='<div class="msg err">Please keep this to 60 words or fewer.</div>'; return; }
+  const b=document.getElementById('self-btn'); b.disabled=true; b.textContent='Submitting…';
+  const ok=await post({type:'selfevidence',teacher:me,division:wingOf(me),contributions:txt,month:CYCLE_MONTH});
+  if(ok){ document.getElementById('form-self').style.display='none'; document.getElementById('thanks-self').style.display='block'; }
+  else { box.innerHTML='<div class="msg err">Could not save. Try again.</div>'; b.disabled=false; b.textContent='Submit My Contributions'; }
+}
+
+/* ---------- SECTION C ---------- */
+function renderCoordArea(me, sl){
+  const load=document.getElementById('coordLoading'); if(load) load.remove();
+  const area=document.getElementById('coordArea'); if(!area) return;
+  const wing=COORDINATORS[me].wing;
+  let list = sl ? (sl[wing]||[]) : null;
+  let fallback = false;
+  if(!list || !list.length){ list = ROSTER[wing]; fallback = true; }
+  const scoreable = list.filter(n=>n!==me);          // never score yourself
+  const excluded  = list.filter(n=>n===me);
+
+  if(!scoreable.length){
+    area.innerHTML='<div class="msg warn">There is nobody for you to score this cycle.</div>'; return;
+  }
+  area.innerHTML =
+    (fallback ? '<div class="msg warn">Could not load the shortlist automatically — showing the full wing roster. Score only the teachers you observed.</div>' : '') +
+    (excluded.length ? '<div class="msg info">You are on this month\u2019s shortlist. Your own score will be entered by the Principal from their learning walk records.</div>' : '') +
+    `<div class="progress" id="coordProgress"></div>` +
+    scoreable.map(n=>{
+      coordState[n]={scores:[0,0,0,0,0,0],notObserved:false,saved:false};
+      const k=encodeURIComponent(n);
+      const isComp = sl && (sl.comparison||[]).includes(n);
+      return `
+      <div class="teacher-card" id="c-${k}">
+        <div class="teacher-head"><h4>${esc(n)}</h4>
+          ${isComp?'<span class="badge comp">Comparison entry</span>':''}</div>
+        <div id="i-${k}">
+          ${INDICATORS.map((ind,i)=>`
+            <div class="ind-row"><span class="ind-label">${esc(ind)}</span>
+              <span class="scale">${[1,2,3,4,5].map(v=>`<button type="button" id="b-${k}-${i}-${v}" onclick="setScore('${k}',${i},${v})">${v}</button>`).join('')}</span>
+            </div>`).join('')}
+        </div>
+        <div class="subtotal" id="s-${k}">Subtotal: 0 / 30</div>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--slate);margin:4px 0 10px;cursor:pointer;">
+          <input type="checkbox" onchange="notObs('${k}',this.checked)"> Not observed by me this cycle</label>
+        <button class="btn gold small" id="sv-${k}" onclick="saveCoord('${k}')">Save Score</button>
+        <div id="m-${k}"></div>
+      </div>`;
+    }).join('');
+  updateProgress();
+}
+function updateProgress(){
+  const el=document.getElementById('coordProgress'); if(!el) return;
+  const all=Object.keys(coordState);
+  const done=all.filter(n=>coordState[n].saved).length;
+  el.textContent = `Scored ${done} of ${all.length} shortlisted teachers` + (done===all.length?' — complete, thank you.':'');
+  el.style.color = done===all.length ? 'var(--good)' : 'var(--slate)';
+}
+function setScore(k,idx,v){
+  const n=decodeURIComponent(k);
+  if(coordState[n].notObserved) return;
+  coordState[n].scores[idx]=v;
+  [1,2,3,4,5].forEach(x=>{const b=document.getElementById(`b-${k}-${idx}-${x}`); if(b) b.classList.toggle('sel',x===v);});
+  document.getElementById('s-'+k).textContent=`Subtotal: ${coordState[n].scores.reduce((a,b)=>a+b,0)} / 30`;
+}
+function notObs(k,checked){
+  const n=decodeURIComponent(k);
+  coordState[n].notObserved=checked;
+  const box=document.getElementById('i-'+k);
+  box.style.opacity=checked?.35:1; box.style.pointerEvents=checked?'none':'auto';
+  document.getElementById('sv-'+k).textContent=checked?'Save as Not Observed':'Save Score';
+}
+async function saveCoord(k){
+  const n=decodeURIComponent(k);
+  const me=document.getElementById('staffSelect').value;
+  const st=coordState[n];
+  const box=document.getElementById('m-'+k); box.innerHTML='';
+  if(!st.notObserved && st.scores.some(v=>v===0)){
+    box.innerHTML='<div class="msg err">Please score all six indicators, or mark as not observed.</div>'; return;
+  }
+  const btn=document.getElementById('sv-'+k); btn.disabled=true; btn.textContent='Saving…';
+  const ok=await post({type:'coordinator',scorer:me,teacher:n,division:wingOf(n),
+    i1:st.notObserved?'':st.scores[0],i2:st.notObserved?'':st.scores[1],i3:st.notObserved?'':st.scores[2],
+    i4:st.notObserved?'':st.scores[3],i5:st.notObserved?'':st.scores[4],i6:st.notObserved?'':st.scores[5],
+    subtotal:st.notObserved?'':st.scores.reduce((a,b)=>a+b,0),
+    notObserved:st.notObserved?'YES':'NO',month:CYCLE_MONTH});
+  if(ok){
+    st.saved=true;
+    document.getElementById('c-'+k).classList.add('done');
+    btn.textContent='Saved'; btn.disabled=true;
+    updateProgress();
+  }else{
+    box.innerHTML='<div class="msg err">Could not save. Try again.</div>';
+    btn.disabled=false; btn.textContent='Save Score';
+  }
+}
+
+/* ---------- transport ---------- */
+async function post(payload){
+  try{
+    const r=await fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>null);
+    return r.ok && j && j.result==='success';
+  }catch(e){ return false; }
+}
+
+renderPhase();
+document.addEventListener('DOMContentLoaded', buildStaffSelect);
+buildStaffSelect();
+</script>
+</body>
+</html>
