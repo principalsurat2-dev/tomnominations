@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoring Calculator — Teacher of the Month | Principal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A; --ink-soft:#2E3F63; --parchment:#F6F3EA; --paper:#FCFAF4;
+    --gold:#C9A227; --gold-soft:#E4CE85; --maroon:#8C2F39; --slate:#4B5563;
+    --slate-light:#8890A0; --line:#DCD5C2; --good:#3D6B4C; --violet:#4A3A6B;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--parchment);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .app{max-width:1120px;margin:0 auto;padding:0 0 60px;}
+  header.masthead{background:var(--ink);color:var(--paper);padding:26px 30px 20px;border-bottom:4px solid var(--gold);}
+  header.masthead .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:6px;}
+  header.masthead h1{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin:0 0 4px;}
+  header.masthead p{margin:0;color:#C7CEE0;font-size:13.5px;}
+  main{padding:26px 30px;}
+  .card{background:var(--paper);border:1px solid var(--line);padding:22px 26px;margin-bottom:20px;}
+  .card h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 4px;}
+  .step{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+  .sub{color:var(--slate);font-size:13px;margin:0 0 16px;}
+  .pin-box{max-width:340px;margin:60px auto;}
+  .btn{display:inline-block;background:var(--ink);color:#fff;border:none;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;padding:10px 18px;cursor:pointer;}
+  .btn:hover{background:var(--ink-soft);}
+  .btn.gold{background:var(--gold);color:var(--ink);}
+  .btn.gold:hover{background:var(--gold-soft);}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);}
+  .btn.small{padding:7px 12px;font-size:12px;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  input[type=text],input[type=file],input[type=month]{padding:9px 10px;border:1px solid var(--line);background:#fff;font-size:14px;font-family:'Inter',sans-serif;color:var(--ink);}
+  .msg{padding:11px 14px;font-size:13px;margin-bottom:14px;border-left:3px solid;}
+  .msg.err{background:#FBECEA;border-color:var(--maroon);color:#6B1E27;}
+  .msg.ok{background:#EAF2EC;border-color:var(--good);color:#264A32;}
+  .msg.warn{background:#FBF3E1;border-color:var(--gold);color:#6B551A;}
+  .msg.info{background:#EDE8F5;border-color:var(--violet);color:#3C2F58;}
+  table.ledger{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px;}
+  table.ledger th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);border-bottom:2px solid var(--ink);padding:8px;}
+  table.ledger td{padding:8px;border-bottom:1px solid var(--line);}
+  table.ledger tr.dim td{color:var(--slate-light);}
+  table.ledger input[type=number]{padding:5px 6px;font-size:13px;width:52px;border:1px solid var(--line);}
+  .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;padding:2px 7px;letter-spacing:.04em;}
+  .tag.ok{background:#EAF2EC;color:#264A32;}
+  .tag.no{background:#FBECEA;color:#6B1E27;}
+  .tag.cool{background:#EDE8F5;color:var(--violet);}
+  .tag.comp{background:#FBF3E1;color:#6B551A;}
+  .division-head{display:flex;align-items:baseline;justify-content:space-between;margin:32px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink);flex-wrap:wrap;gap:8px;}
+  .division-head h3{font-family:'Fraunces',serif;font-size:17px;margin:0;}
+  .division-head span{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--slate);}
+  .seal-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;padding:24px;margin:14px 0 18px;}
+  .seal{flex-shrink:0;width:94px;height:94px;border-radius:50%;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:'Fraunces',serif;}
+  .seal .yr{font-size:9px;letter-spacing:.1em;color:var(--gold-soft);font-family:'IBM Plex Mono',monospace;}
+  .seal .star{font-size:22px;color:var(--gold);}
+  .seal-body h4{margin:0 0 2px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--gold-soft);text-transform:uppercase;}
+  .seal-body .name{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin:0 0 6px;}
+  .seal-body .score{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#C7CEE0;}
+  .collapsible summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-soft);padding:6px 0;}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+  .status-strip{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--slate);}
+  .status-strip b{color:var(--ink);}
+  .ev-quote{font-size:12.5px;color:var(--slate);font-style:italic;border-left:2px solid var(--line);padding-left:10px;margin:4px 0;}
+  .import-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px;}
+  .import-slot{border:1px solid var(--line);background:#fff;padding:11px 13px;}
+  .import-slot h4{margin:0 0 3px;font-size:12.5px;}
+  .import-slot input[type=file]{font-size:11px;width:100%;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="eyebrow">Podar International School · Jahangirabad, Surat</div>
+    <h1>Teacher of the Month — Scoring Calculator</h1>
+    <p>Principal only · Keep this file off the public website</p>
+  </header>
+  <main>
+    <div id="pinGate" class="pin-box">
+      <div class="card">
+        <h2>Restricted Access</h2>
+        <p class="sub">Principal use only.</p>
+        <input type="text" id="pinInput" placeholder="PIN" style="width:100%;text-align:center;margin-bottom:12px;">
+        <button class="btn" style="width:100%;" onclick="checkPin()">Enter</button>
+      </div>
+    </div>
+
+    <div id="dashContent" style="display:none;">
+      <div class="card">
+        <div class="step">Step 1</div>
+        <h2>Load the Cycle</h2>
+        <p class="sub">Fetch pulls everything — nominations, coordinator scores, objective data, self-evidence and winner history — straight from your Google Sheet.</p>
+        <div id="loadMsg"></div>
+        <div class="toolbar">
+          <label style="font-size:12.5px;font-weight:600;">Cycle month:</label>
+          <input type="month" id="monthPicker" onchange="renderAll()">
+          <button class="btn gold" onclick="fetchAll()">Fetch from Google Sheet</button>
+          <button class="btn ghost small" onclick="document.getElementById('fallback').open=true">Manual CSV fallback</button>
+        </div>
+        <div class="status-strip" id="statusStrip"></div>
+        <details class="collapsible" id="fallback" style="margin-top:12px;">
+          <summary>Manual CSV import (only if Fetch fails)</summary>
+          <div class="import-grid">
+            <div class="import-slot"><h4>Nominations</h4><input type="file" accept=".csv" onchange="importCsv(event,'nominations')"></div>
+            <div class="import-slot"><h4>CoordinatorScores</h4><input type="file" accept=".csv" onchange="importCsv(event,'coordinator')"></div>
+            <div class="import-slot"><h4>ObjectiveData</h4><input type="file" accept=".csv" onchange="importCsv(event,'objective')"></div>
+            <div class="import-slot"><h4>SelfEvidence</h4><input type="file" accept=".csv" onchange="importCsv(event,'selfevidence')"></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="divisionBlocks"></div>
+
+      <div class="card">
+        <div class="step">Backup</div>
+        <h2>Offline Copy</h2>
+        <p class="sub">Winners are written to your Sheet automatically on declaration. This download is an extra local backup.</p>
+        <button class="btn ghost" onclick="saveMasterFile()">Download Backup (.json)</button>
+        <input type="file" accept=".json" onchange="loadMasterFile(event)" style="margin-left:10px;">
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- config.js defines GAS, PIN_CODE, ROSTER, COORDINATORS. Gitignored — copy config.example.js to create it. -->
+<script src="config.js"></script>
+<script>
+/* GAS, PIN_CODE, ROSTER, and COORDINATORS now come from config.js — see config.example.js */
+
+const EVIDENCE_WEIGHTS = {outcomes:5,classroom:5,experiential:4,ict:4,contribution:4,
+                          inclusive:3,reliability:3,collab:3,parent:3,punctuality:3};
+const MAX_TOP3=14, QUORUM=4, MIN_SHORTLIST=3, MAX_SHORTLIST=6, COOLDOWN_MONTHS=2;
+
+let MASTER={winnersHistory:[],months:{}};
+
+function esc(s){return (s||'').toString().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function cm(){return document.getElementById('monthPicker').value;}
+function ensureMonth(m){
+  MASTER.months[m]=MASTER.months[m]||{};
+  const d=MASTER.months[m];
+  d.nominations=d.nominations||[]; d.coordinator=d.coordinator||{};
+  d.objective=d.objective||{}; d.selfEvidence=d.selfEvidence||{};
+  return d;
+}
+function checkPin(){
+  if(document.getElementById('pinInput').value.trim()===PIN_CODE){
+    document.getElementById('pinGate').style.display='none';
+    document.getElementById('dashContent').style.display='block';
+    document.getElementById('monthPicker').value=new Date().toISOString().slice(0,7);
+    renderStatus(); renderAll(); fetchAll();
+  } else {
+    const p=document.getElementById('pinInput'); p.style.borderColor='var(--maroon)'; p.value=''; p.placeholder='Incorrect PIN';
+  }
+}
+
+/* ---------- fetch from sheet ---------- */
+async function fetchAll(){
+  const m=cm(); if(!m) return;
+  const box=document.getElementById('loadMsg');
+  box.innerHTML='<div class="msg info">Fetching from Google Sheet…</div>';
+  try{
+    const r=await fetch(GAS+'?action=all&month='+encodeURIComponent(m),{redirect:'follow'});
+    const j=await r.json();
+    if(!j || j.error) throw new Error('bad payload');
+    const d=ensureMonth(m);
+    d.nominations=[]; d.coordinator={}; d.objective={}; d.selfEvidence={};
+    (j.nominations||[]).forEach(n=>{
+      let w=Number(n.weightSum);
+      if(!w||isNaN(w)) w=(n.evidences||'').split('|').map(s=>s.trim()).reduce((s,id)=>s+(EVIDENCE_WEIGHTS[id]||0),0);
+      d.nominations.push({nominator:n.nominator,division:(n.division||'').toLowerCase(),
+                          nominee:n.nominee,weightSum:w,example:n.example||''});
+    });
+    (j.coordinator||[]).forEach(c=>{
+      if(String(c.notObserved||'').toUpperCase()==='YES') return;
+      const sub=Number(c.subtotal)||0; if(sub<=0) return;
+      d.coordinator[c.teacher]=d.coordinator[c.teacher]||{};
+      d.coordinator[c.teacher][c.scorer]=sub;
+    });
+    (j.objective||[]).forEach(o=>{
+      d.objective[o.teacher]={attendance:Number(o.attendance)||0,timely:Number(o.timely)||0,complaints:Number(o.complaints)||0};
+    });
+    (j.selfEvidence||[]).forEach(s=>{ d.selfEvidence[s.teacher]=s.contributions||''; });
+    MASTER.winnersHistory=(j.winners||[]).map(w=>({month:w.month,division:w.division,teacher:w.teacher,score:Number(w.score)||0}));
+    box.innerHTML=`<div class="msg ok">Loaded ${d.nominations.length} nomination(s), ${Object.keys(d.coordinator).length} coordinator record(s), ${Object.keys(d.objective).length} objective record(s) for ${m}.</div>`;
+    renderStatus(); renderAll();
+  }catch(e){
+    box.innerHTML='<div class="msg warn">Automatic fetch failed — your browser or the script deployment may be blocking it. Use the Manual CSV fallback below.</div>';
+    document.getElementById('fallback').open=true;
+  }
+}
+
+/* ---------- CSV fallback ---------- */
+function importCsv(ev,kind){
+  const f=ev.target.files[0]; if(!f) return;
+  const m=cm(); if(!m){ ev.target.value=''; return; }
+  Papa.parse(f,{header:true,skipEmptyLines:true,complete:res=>{
+    const d=ensureMonth(m); let n=0;
+    res.data.forEach(raw=>{
+      const r={}; Object.keys(raw).forEach(k=>r[k.trim().toLowerCase()]=(raw[k]||'').toString().trim());
+      const rm=r['month']||r['submittedmonth']||''; if(rm&&rm!==m) return;
+      if(kind==='nominations'){
+        const evs=(r['evidences']||'').split('|').map(s=>s.trim()).filter(Boolean);
+        let w=Number(r['weightsum']); if(!w||isNaN(w)) w=evs.reduce((s,id)=>s+(EVIDENCE_WEIGHTS[id]||0),0);
+        if(!r['nominator']||!r['nominee']||(r['observed']||'').toLowerCase()!=='yes') return;
+        if(d.nominations.some(x=>x.nominator===r['nominator']&&x.nominee===r['nominee'])) return;
+        d.nominations.push({nominator:r['nominator'],division:(r['division']||'').toLowerCase(),
+                            nominee:r['nominee'],weightSum:w,example:r['example']||''}); n++;
+      } else if(kind==='coordinator'){
+        if((r['notobserved']||'').toUpperCase()==='YES') return;
+        const sub=Number(r['subtotal'])||0; if(sub<=0||!r['teacher']||!r['scorer']) return;
+        d.coordinator[r['teacher']]=d.coordinator[r['teacher']]||{};
+        d.coordinator[r['teacher']][r['scorer']]=sub; n++;
+      } else if(kind==='objective'){
+        if(!r['teacher']) return;
+        d.objective[r['teacher']]={attendance:Number(r['attendance'])||0,
+          timely:Number(r['timelysubmission']||r['timely'])||0,
+          complaints:Number(r['zerocomplaints']||r['complaints'])||0}; n++;
+      } else if(kind==='selfevidence'){
+        if(!r['teacher']) return;
+        d.selfEvidence[r['teacher']]=r['contributions']||''; n++;
+      }
+    });
+    document.getElementById('loadMsg').innerHTML=`<div class="msg ok">${kind}: imported ${n} record(s).</div>`;
+    renderStatus(); renderAll();
+  }});
+  ev.target.value='';
+}
+
+/* ---------- backup ---------- */
+function saveMasterFile(){
+  const b=new Blob([JSON.stringify(MASTER,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+  a.download='ToTM_Backup_'+(cm()||'')+'.json'; a.click();
+}
+function loadMasterFile(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{try{const d=JSON.parse(e.target.result);
+    MASTER={winnersHistory:d.winnersHistory||[],months:d.months||{}};
+    document.getElementById('loadMsg').innerHTML='<div class="msg ok">Backup restored.</div>';
+    renderStatus(); renderAll();}catch(x){}};
+  r.readAsText(f); ev.target.value='';
+}
+function renderStatus(){
+  const n=Object.values(MASTER.months).reduce((s,m)=>s+((m.nominations||[]).length),0);
+  document.getElementById('statusStrip').innerHTML=
+    `<span><b>${Object.keys(MASTER.months).length}</b> month(s) loaded</span>
+     <span><b>${n}</b> nominations</span>
+     <span><b>${MASTER.winnersHistory.length}</b> winners on record</span>`;
+}
+
+/* ---------- scoring ---------- */
+function peerScore(t,div,noms){
+  const v=noms.filter(n=>n.nominee===t&&n.division===div);
+  if(!v.length) return {count:0,score:0};
+  return {count:v.length, score:Math.round((v.reduce((s,n)=>s+n.weightSum,0)/v.length/MAX_TOP3)*50*10)/10};
+}
+function coordScore(t,d){
+  const rec=d.coordinator[t]; if(!rec) return {score:0,raters:0};
+  const v=Object.values(rec);
+  return {score:Math.round((v.reduce((a,b)=>a+Number(b||0),0)/v.length)*10)/10, raters:v.length};
+}
+function objScore(t,d){
+  const o=d.objective[t]; if(!o) return 0;
+  return Number(o.attendance||0)+Number(o.timely||0)+Number(o.complaints||0);
+}
+function monthsBetween(a,b){const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return (y2-y1)*12+(m2-m1);}
+function inCooldown(t,div,m){
+  return MASTER.winnersHistory.some(w=>{
+    if(w.division!==div||w.teacher!==t) return false;
+    const x=monthsBetween(w.month,m); return x>0&&x<=COOLDOWN_MONTHS;
+  });
+}
+function buildShortlist(div,d){
+  const scored=ROSTER[div].map(n=>{const p=peerScore(n,div,d.nominations);return {name:n,count:p.count,peer:p.score};})
+                          .filter(t=>t.count>0);
+  scored.sort((a,b)=>b.count-a.count||b.peer-a.peer);
+  let sl=scored.filter(t=>t.count>=QUORUM).slice(0,MAX_SHORTLIST).map(t=>({...t,comparisonOnly:false}));
+  if(sl.length<MIN_SHORTLIST){
+    const have=new Set(sl.map(t=>t.name));
+    scored.filter(t=>!have.has(t.name)).slice(0,MIN_SHORTLIST-sl.length)
+          .forEach(t=>sl.push({...t,comparisonOnly:true}));
+  }
+  return sl;
+}
+
+/* ---------- render ---------- */
+function renderAll(){
+  const m=cm(); if(!m) return;
+  const d=ensureMonth(m);
+  const c=document.getElementById('divisionBlocks'); c.innerHTML='';
+  ['primary','secondary'].forEach(x=>c.appendChild(block(x,d,m)));
+}
+
+function block(division,d,month){
+  const wrap=document.createElement('div');
+  const label=division==='primary'?'Primary Wing (Grades 1–5)':'Secondary Wing (Grades 6–10)';
+  let rows=buildShortlist(division,d).map(t=>{
+    const cs=coordScore(t.name,d), os=objScore(t.name,d);
+    return {...t,coord:cs.score,raters:cs.raters,obj:os,
+            cooldown:inCooldown(t.name,division,month),
+            isCoord:COORDINATORS.includes(t.name),
+            final:Math.round((t.peer+cs.score+os)*10)/10};
+  });
+  /* tie-break: final → coordinator → nominations → objective */
+  rows.sort((a,b)=> b.final-a.final || b.coord-a.coord || b.count-a.count || b.obj-a.obj);
+
+  const winner=rows.find(r=>!r.comparisonOnly && !r.cooldown && r.raters>0);
+  const awaiting=rows.filter(r=>!r.comparisonOnly && !r.cooldown && r.raters===0);
+  const declared=MASTER.winnersHistory.find(w=>w.month===month&&w.division===division);
+
+  wrap.innerHTML=`
+    <div class="division-head"><h3>${label}</h3>
+      <span>quorum ${QUORUM} · shortlist ${MIN_SHORTLIST}–${MAX_SHORTLIST} · ${rows.length} in contention</span></div>
+
+    ${declared?`<div class="seal-wrap">
+      <div class="seal"><span class="star">★</span><span class="yr">${month}</span></div>
+      <div class="seal-body"><h4>Declared — Teacher of the Month</h4>
+        <div class="name">${esc(declared.teacher)}</div>
+        <div class="score">Final ${declared.score} / 100 · recorded in the Sheet</div></div></div>`
+    : winner?`<div class="seal-wrap">
+      <div class="seal"><span class="star">★</span><span class="yr">${month}</span></div>
+      <div class="seal-body"><h4>Leading — awaiting declaration</h4>
+        <div class="name">${esc(winner.name)}</div>
+        <div class="score">Final ${winner.final} / 100 · Peer ${winner.peer}/50 (${winner.count} noms) · Coordinator ${winner.coord}/30 (${winner.raters}) · Objective ${winner.obj}/20</div></div></div>`
+    : `<div class="msg warn">No declarable candidate yet — needs quorum, no cooldown, and at least one coordinator score.</div>`}
+
+    ${awaiting.length?`<div class="msg warn"><strong>Coordinator scores missing:</strong> ${awaiting.map(r=>esc(r.name)).join(', ')}. These teachers are capped until scored — either ask the coordinator to complete them, or enter the score yourself in the override table below.</div>`:''}
+
+    ${rows.some(r=>r.isCoord)?`<div class="msg info">${rows.filter(r=>r.isCoord).map(r=>esc(r.name)).join(', ')} ${rows.filter(r=>r.isCoord).length===1?'is a coordinator and is':'are coordinators and are'} on this shortlist. Coordinators cannot be scored by themselves or each other — enter their pedagogy score yourself in the override table, from your learning walk records.</div>`:''}
+
+    ${rows.length?`<table class="ledger">
+      <thead><tr><th>Teacher</th><th>Noms</th><th>Peer /50</th><th>Coord /30</th><th>Raters</th><th>Obj /20</th><th>Final /100</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(r=>`
+        <tr class="${r.comparisonOnly||r.cooldown?'dim':''}">
+          <td><strong>${esc(r.name)}</strong></td><td>${r.count}</td><td>${r.peer}</td>
+          <td>${r.coord||'—'}</td><td>${r.raters||'—'}</td><td>${r.obj||'—'}</td>
+          <td><strong>${r.final}</strong></td>
+          <td>${r.comparisonOnly?'<span class="tag comp">Comparison only</span>':
+                r.cooldown?'<span class="tag cool">Cooldown</span>':
+                r.raters===0?'<span class="tag no">Awaiting score</span>':
+                '<span class="tag ok">Eligible</span>'}</td>
+        </tr>`).join('')}</tbody></table>`:'<div class="msg warn">No nominations for this wing yet.</div>'}
+
+    ${rows.some(r=>d.selfEvidence[r.name])?`
+    <details class="collapsible"><summary>Self-declared contributions — verify against school records</summary>
+      <div style="margin-top:10px;">${rows.filter(r=>d.selfEvidence[r.name]).map(r=>
+        `<p style="font-size:13px;margin:0 0 8px;"><strong>${esc(r.name)}</strong>
+         <span class="ev-quote" style="display:block;">${esc(d.selfEvidence[r.name])}</span></p>`).join('')}</div>
+    </details>`:''}
+
+    <details class="collapsible" open>
+      <summary>Principal entry — objective data (required) and score corrections</summary>
+      <div style="margin-top:12px;overflow-x:auto;">
+        <table class="ledger">
+          <thead><tr><th>Teacher</th><th>Coordinator /30</th><th>Attendance /8</th><th>Timely /8</th><th>Complaints /4</th></tr></thead>
+          <tbody>${rows.map(r=>{
+            const o=d.objective[r.name]||{attendance:'',timely:'',complaints:''};
+            const k=encodeURIComponent(r.name);
+            return `<tr><td><strong>${esc(r.name)}</strong></td>
+              <td><input type="number" min="0" max="30" value="${r.coord||''}" onchange="setManual('${k}','coord',this.value)"></td>
+              <td><input type="number" min="0" max="8" value="${o.attendance||''}" onchange="setManual('${k}','attendance',this.value)"></td>
+              <td><input type="number" min="0" max="8" value="${o.timely||''}" onchange="setManual('${k}','timely',this.value)"></td>
+              <td><input type="number" min="0" max="4" value="${o.complaints||''}" onchange="setManual('${k}','complaints',this.value)"></td>
+            </tr>`;}).join('')}</tbody>
+        </table>
+        <p style="font-size:11.5px;color:var(--slate-light);">Objective data (attendance, submissions, complaints) is entered here by you from school records — it contributes 20 points and no teacher can reach a full score without it. Use the Coordinator column to score a shortlisted coordinator, or to correct a submitted score. Entries apply to this session and to any declaration made now; download the backup to retain them.</p>
+      </div>
+    </details>
+
+    ${(!declared && winner)?`<button class="btn gold" style="margin-top:14px;" onclick="declareWinner('${division}','${esc(winner.name).replace(/'/g,"\\'")}',${winner.final})">Declare ${esc(winner.name)} — ${division==='primary'?'Primary':'Secondary'} Teacher of the Month</button>`:''}
+    <div id="dm-${division}"></div>`;
+  return wrap;
+}
+
+function setManual(k,field,v){
+  const t=decodeURIComponent(k), d=ensureMonth(cm()), n=Number(v)||0;
+  if(field==='coord'){ d.coordinator[t]={'Principal':n}; }
+  else { d.objective[t]=d.objective[t]||{attendance:0,timely:0,complaints:0}; d.objective[t][field]=n; }
+  renderAll();
+}
+
+async function declareWinner(division,teacher,score){
+  const month=cm(), box=document.getElementById('dm-'+division);
+  box.innerHTML='<div class="msg info">Recording…</div>';
+  let saved=false;
+  try{
+    const r=await fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type:'winner',month,division,teacher,score})});
+    const j=await r.json().catch(()=>null);
+    saved = r.ok && j && j.result==='success';
+  }catch(e){}
+  MASTER.winnersHistory.push({month,division,teacher,score});
+  box.innerHTML = saved
+    ? `<div class="msg ok">${esc(teacher)} declared for ${month} and written to the Winners tab. Cooldown applies for ${COOLDOWN_MONTHS} months.</div>`
+    : `<div class="msg warn">${esc(teacher)} recorded locally, but writing to the Sheet failed. Add the row to the Winners tab manually, or download the backup below.</div>`;
+  renderStatus(); renderAll();
+}
+</script>
+</body>
+</html>
